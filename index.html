@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Design Versioning Guide — One Hero, Three Bins</title>
+    <style>
+      :root{
+        --bg:#f5f6f7;
+        --panel:#ffffff;
+        --panel2:#eceff1;
+        --ink:#161b1f;
+        --muted:#5a666f;
+        --line:#d9dee2;
+        --accent:#c2520a;
+        --accent-soft:#fbeadd;
+        --good:#166b45;
+        --good-soft:#e2f2e8;
+        --bad:#b03227;
+        --bad-soft:#fbe7e4;
+        --warn:#8a5d00;
+        --warn-soft:#fdf0d3;
+        --code-bg:#11161b;
+        --code-ink:#d7e1e8;
+        --code-dim:#7e8fa0;
+        --code-hl:#ffb37a;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0d1114;
+          --panel:#151b20;
+          --panel2:#1d252c;
+          --ink:#e9edf0;
+          --muted:#9aa7b1;
+          --line:#2b343c;
+          --accent:#f0832f;
+          --accent-soft:#3a2413;
+          --good:#57c48c;
+          --good-soft:#14301f;
+          --bad:#f08a7d;
+          --bad-soft:#3a1d18;
+          --warn:#e5b84a;
+          --warn-soft:#38300f;
+          --code-bg:#090c0f;
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font:16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing:antialiased;
+      }
+      code, pre, .mono{ font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+      a{ color:var(--accent); }
+
+      .wrap{ max-width:1180px; margin:0 auto; padding:0 20px 80px; display:grid; grid-template-columns:228px minmax(0,1fr); gap:44px; }
+      header.top{ grid-column:1 / -1; padding:44px 0 8px; }
+      header.top h1{ font-size:clamp(30px, 5vw, 44px); line-height:1.12; letter-spacing:-0.02em; margin:0 0 12px; max-width:22ch; }
+      header.top .lede{ font-size:18px; color:var(--muted); max-width:68ch; margin:0 0 18px; }
+      .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+      .chip{ font-size:12.5px; font-weight:600; letter-spacing:.02em; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--muted); }
+      .chip strong{ color:var(--accent); font-weight:700; }
+
+      nav.toc{ position:sticky; top:20px; align-self:start; padding-top:12px; }
+      nav.toc .toc-title{ font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
+      nav.toc ol{ list-style:none; margin:0; padding:0; counter-reset:toc; }
+      nav.toc li{ margin:0 0 2px; }
+      nav.toc a{ display:block; padding:6px 10px; border-radius:8px; color:var(--ink); text-decoration:none; font-size:14px; line-height:1.35; }
+      nav.toc a:hover{ background:var(--panel2); }
+      nav.toc a .n{ color:var(--accent); font-weight:700; margin-right:6px; font-size:12.5px; }
+
+      main{ min-width:0; }
+      section{ padding:34px 0 6px; border-top:1px solid var(--line); margin-top:34px; scroll-margin-top:16px; }
+      section:first-of-type{ border-top:none; margin-top:6px; }
+      .sec-head{ display:flex; align-items:baseline; gap:12px; margin-bottom:6px; }
+      .sec-num{ font-family:ui-monospace, Menlo, monospace; font-size:13px; font-weight:700; color:var(--accent); background:var(--accent-soft); border-radius:6px; padding:2px 8px; white-space:nowrap; }
+      h2{ font-size:26px; letter-spacing:-0.015em; margin:0; line-height:1.2; }
+      h3{ font-size:18px; margin:26px 0 8px; letter-spacing:-0.01em; }
+      p{ margin:0 0 14px; max-width:72ch; }
+      .muted{ color:var(--muted); }
+      strong.k{ color:var(--accent); }
+
+      .cards{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0; }
+      .card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+      .card h3{ margin-top:0; }
+      .card p:last-child{ margin-bottom:0; }
+      .card .tag{ display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:2px 8px; border-radius:5px; margin-bottom:10px; }
+      .tag-bad{ background:var(--bad-soft); color:var(--bad); }
+      .tag-good{ background:var(--good-soft); color:var(--good); }
+      .tag-warn{ background:var(--warn-soft); color:var(--warn); }
+      .tag-accent{ background:var(--accent-soft); color:var(--accent); }
+
+      .principle{ background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:12px; padding:22px 24px; margin:18px 0; }
+      .principle .big{ font-size:22px; font-weight:700; letter-spacing:-0.01em; margin:0 0 8px; }
+      .principle p:last-child{ margin-bottom:0; }
+
+      .bins{ display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin:18px 0; }
+      .bin{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; }
+      .bin .bin-name{ font-family:ui-monospace, Menlo, monospace; font-size:19px; font-weight:700; margin:0 0 2px; }
+      .bin .bin-path{ font-family:ui-monospace, Menlo, monospace; font-size:12.5px; color:var(--muted); margin:0 0 10px; }
+      .bin ul{ margin:0; padding-left:18px; }
+      .bin li{ margin-bottom:6px; font-size:14.5px; }
+      .bin.active{ border-top:4px solid var(--good); }
+      .bin.archive{ border-top:4px solid var(--muted); }
+      .bin.reference{ border-top:4px solid var(--warn); }
+
+      .trees{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0; align-items:start; }
+      .tree-wrap h3{ margin-top:0; display:flex; align-items:center; gap:8px; }
+      pre.tree, pre.code{
+        background:var(--code-bg); color:var(--code-ink); border-radius:12px;
+        padding:16px 18px; font-size:13px; line-height:1.55; overflow-x:auto; margin:0 0 14px;
+        white-space:pre;
+      }
+      pre.tree .dim, pre.code .dim{ color:var(--code-dim); }
+      pre.tree .hl{ color:var(--code-hl); font-weight:700; }
+      pre.tree .bad{ color:#f08a7d; }
+      .code-wrap{ position:relative; }
+      .copy-btn{
+        position:absolute; top:10px; right:10px; font:600 12px/1 -apple-system, "Segoe UI", sans-serif;
+        background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:7px;
+        padding:6px 10px; cursor:pointer;
+      }
+      .copy-btn:hover{ border-color:var(--accent); color:var(--accent); }
+
+      table{ border-collapse:collapse; width:100%; margin:16px 0 22px; font-size:14.5px; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+      th, td{ text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+      th{ background:var(--panel2); font-size:12.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+      tr:last-child td{ border-bottom:none; }
+      td code, p code, li code{ font-size:.88em; background:var(--panel2); padding:1px 6px; border-radius:5px; white-space:nowrap; }
+      .yes{ color:var(--good); font-weight:700; }
+      .no{ color:var(--bad); font-weight:700; }
+      .strike{ text-decoration:line-through; color:var(--muted); }
+
+      .funnel{ margin:20px auto; max-width:640px; }
+      .fstep{ margin:0 auto; text-align:center; border-radius:10px; padding:14px 18px; border:1px solid var(--line); background:var(--panel); }
+      .fstep .fname{ font-weight:700; font-size:16px; letter-spacing:.01em; }
+      .fstep .fdesc{ font-size:13.5px; color:var(--muted); }
+      .fstep.wip{ width:100%; }
+      .fstep.cand{ width:82%; }
+      .fstep.hero{ width:64%; background:var(--accent); border-color:var(--accent); color:#fff; }
+      .fstep.hero .fdesc{ color:#ffe3cd; }
+      .fstep.arch{ width:82%; background:var(--panel2); }
+      .farrow{ text-align:center; color:var(--accent); font-size:18px; line-height:1.4; font-weight:700; }
+
+      .flow{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; margin:18px 0; overflow-x:auto; }
+      .flow svg{ display:block; margin:0 auto; min-width:560px; width:100%; max-width:720px; height:auto; }
+      .flow .fbox{ fill:var(--panel2); stroke:var(--line); }
+      .flow .fdia{ fill:var(--accent-soft); stroke:var(--accent); }
+      .flow .fedge{ stroke:var(--muted); stroke-width:1.6; fill:none; }
+      .flow text{ fill:var(--ink); font-family:-apple-system, "Segoe UI", sans-serif; }
+      .flow .flabel{ fill:var(--muted); font-size:12px; font-weight:700; letter-spacing:.05em; }
+
+      ul.checks, ol.steps{ margin:0 0 16px; padding:0; list-style:none; counter-reset:step; }
+      ul.checks li, ol.steps li{ position:relative; padding:10px 14px 10px 46px; background:var(--panel); border:1px solid var(--line); border-radius:10px; margin-bottom:8px; }
+      ul.checks li::before{ content:"✓"; position:absolute; left:14px; top:10px; font-weight:700; color:var(--good); }
+      ol.steps li{ counter-increment:step; }
+      ol.steps li::before{ content:counter(step); position:absolute; left:12px; top:9px; width:22px; height:22px; border-radius:50%; background:var(--accent); color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+      ul.checks li p, ol.steps li p{ margin:0; font-size:14.5px; }
+      ul.checks li .t, ol.steps li .t{ font-weight:700; }
+
+      .callout{ border-radius:12px; padding:16px 20px; margin:18px 0; border:1px solid var(--line); background:var(--panel); }
+      .callout.warn{ background:var(--warn-soft); border-color:transparent; }
+      .callout p:last-child{ margin-bottom:0; }
+      .callout .ct{ font-weight:700; margin-bottom:4px; }
+
+      /* Showcase mock */
+      .browser{ border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--panel); margin:18px 0; }
+      .browser-bar{ display:flex; align-items:center; gap:6px; padding:10px 14px; background:var(--panel2); border-bottom:1px solid var(--line); }
+      .browser-bar .dot{ width:10px; height:10px; border-radius:50%; background:var(--line); }
+      .browser-bar .url{ margin-left:8px; font-family:ui-monospace, Menlo, monospace; font-size:12.5px; color:var(--muted); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:3px 10px; flex:1; max-width:340px; white-space:nowrap; overflow:hidden; }
+      .browser-body{ padding:20px; }
+      .hero-card{ border:2px solid var(--accent); border-radius:12px; padding:18px; display:grid; grid-template-columns:1.2fr 1fr; gap:18px; margin-bottom:16px; }
+      .render-sketch{ border:1.5px dashed var(--muted); border-radius:10px; min-height:170px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--muted); background:
+        repeating-linear-gradient(45deg, transparent, transparent 10px, var(--panel2) 10px, var(--panel2) 11px); text-align:center; padding:12px; }
+      .render-sketch .rs-t{ font-weight:700; color:var(--ink); font-size:15px; }
+      .render-sketch .rs-s{ font-size:12.5px; }
+      .hero-meta h4{ margin:0 0 4px; font-size:20px; }
+      .hero-meta .specs{ font-size:13.5px; color:var(--muted); margin:0 0 10px; }
+      .hero-meta dl{ display:grid; grid-template-columns:auto 1fr; gap:3px 12px; font-size:13.5px; margin:0; }
+      .hero-meta dt{ color:var(--muted); }
+      .hero-meta dd{ margin:0; font-family:ui-monospace, Menlo, monospace; font-size:12.5px; }
+      .pin{ display:inline-block; background:var(--accent); color:#fff; font-size:11.5px; font-weight:700; letter-spacing:.06em; padding:2px 9px; border-radius:5px; margin-bottom:8px; }
+      details.rev{ border:1px solid var(--line); border-radius:10px; margin-bottom:8px; background:var(--panel); }
+      details.rev summary{ cursor:pointer; padding:11px 14px; font-weight:600; font-size:14.5px; list-style:none; display:flex; gap:10px; align-items:baseline; }
+      details.rev summary::-webkit-details-marker{ display:none; }
+      details.rev summary .rv{ font-family:ui-monospace, Menlo, monospace; color:var(--accent); font-weight:700; }
+      details.rev summary .rd{ color:var(--muted); font-weight:400; font-size:13px; margin-left:auto; white-space:nowrap; }
+      details.rev .rev-body{ padding:0 14px 12px 44px; font-size:14px; color:var(--muted); }
+      .rev-title{ font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:18px 0 8px; }
+
+      /* Filename checker */
+      .checker{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:18px 0; }
+      .checker .row{ display:flex; gap:10px; flex-wrap:wrap; }
+      .checker input{ flex:1; min-width:220px; font-family:ui-monospace, Menlo, monospace; font-size:14px; padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--ink); }
+      .checker button{ font:600 14px/1 -apple-system, "Segoe UI", sans-serif; background:var(--accent); color:#fff; border:none; border-radius:9px; padding:10px 18px; cursor:pointer; }
+      .checker .verdict{ margin-top:12px; font-size:14.5px; display:none; }
+      .checker .verdict.show{ display:block; }
+      .checker .verdict ul{ margin:6px 0 0; padding-left:20px; }
+
+      .shame{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0; }
+      .shame .card .fname{ font-family:ui-monospace, Menlo, monospace; font-size:15px; font-weight:700; color:var(--bad); word-break:break-all; }
+      footer{ grid-column:1 / -1; border-top:1px solid var(--line); margin-top:44px; padding-top:20px; color:var(--muted); font-size:14px; }
+
+      @media (max-width: 900px){
+        .wrap{ grid-template-columns:1fr; gap:0; }
+        nav.toc{ position:static; order:2; margin-top:8px; }
+        nav.toc ol{ columns:2; }
+        .cards, .trees, .shame{ grid-template-columns:1fr; }
+        .bins{ grid-template-columns:1fr; }
+        .hero-card{ grid-template-columns:1fr; }
+        .fstep.cand, .fstep.arch{ width:92%; }
+        .fstep.hero{ width:80%; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        html{ scroll-behavior:auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>One hero, three bins: a versioning system for design work</h1>
+        <p class="lede">How to stop drowning in <span class="mono">robbie-v02</span> through <span class="mono">robbie-v11</span> folders, keep exactly one obvious "current best" for every asset, and archive the rest without ever deleting history. This is the customary setup used for Blender projects, renders, videos, and showcase pages — applied to your robbie and led-wall work.</p>
+        <div class="chips">
+          <span class="chip">Heroes today: <strong>robbie v11</strong> · <strong>led-wall v2</strong></span>
+          <span class="chip">Process guide only — nothing on disk changes</span>
+          <span class="chip">Covers: Blender · renders · video · HTML · Git</span>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Contents">
+        <p class="toc-title">Contents</p>
+        <ol>
+          <li><a href="#problem"><span class="n">01</span>The problem, named</a></li>
+          <li><a href="#principle"><span class="n">02</span>One hero per asset</a></li>
+          <li><a href="#bins"><span class="n">03</span>The three-bin rule</a></li>
+          <li><a href="#blueprint"><span class="n">04</span>Folder blueprint</a></li>
+          <li><a href="#naming"><span class="n">05</span>Naming conventions</a></li>
+          <li><a href="#lifecycle"><span class="n">06</span>Version lifecycle</a></li>
+          <li><a href="#ledger"><span class="n">07</span>The version ledger</a></li>
+          <li><a href="#git"><span class="n">08</span>Git strategy</a></li>
+          <li><a href="#blender"><span class="n">09</span>Blender notes</a></li>
+          <li><a href="#showcase"><span class="n">10</span>Showcase pages</a></li>
+          <li><a href="#ritual"><span class="n">11</span>The archive ritual</a></li>
+          <li><a href="#antipatterns"><span class="n">12</span>Anti-patterns</a></li>
+          <li><a href="#migration"><span class="n">13</span>Migration plan</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <!-- 1 · THE PROBLEM -->
+        <section id="problem">
+          <div class="sec-head"><span class="sec-num">01</span><h2>The problem, named</h2></div>
+          <p>What you're hitting isn't a discipline problem — it's the default failure mode of versioning by folder. It has two distinct symptoms, and naming them matters because they have different fixes.</p>
+          <div class="cards">
+            <div class="card">
+              <span class="tag tag-bad">Symptom A</span>
+              <h3>Bin bloat</h3>
+              <p>Every revision becomes a new top-level folder: <code>robbie-v02</code>, <code>robbie-v03</code>, … <code>robbie-v11</code>, <code>led-wall-2</code>. Nothing ever leaves, so the folder list grows in one direction forever. Ten versions of robbie means ten folders competing for your attention every single time you open the directory — even though nine of them are finished, frozen history.</p>
+            </div>
+            <div class="card">
+              <span class="tag tag-bad">Symptom B</span>
+              <h3>Hero blindness</h3>
+              <p>The one folder you actually want — robbie <strong>v11</strong>, led-wall <strong>v2</strong> — looks identical to the nine you don't. Same naming pattern, same position in the list. Finding the hero means reading every label and remembering which number is current. The information "v11 is the best one" lives only in your head, not in the structure.</p>
+            </div>
+          </div>
+          <p>The fix is not "fewer versions." Iterating v02 → v11 is the work — that progression is valuable and worth keeping. The fix is <strong>separating the current best from the history</strong>, so the hero is a place, not a number you have to remember.</p>
+        </section>
+
+        <!-- 2 · CORE PRINCIPLE -->
+        <section id="principle">
+          <div class="sec-head"><span class="sec-num">02</span><h2>The core principle: one hero per asset</h2></div>
+          <div class="principle">
+            <p class="big">Every asset has exactly ONE hero: the single canonical, current-best version. Everything else is archived — never deleted, never competing for attention.</p>
+            <p>Think of the hero as a <em>pointer</em>, not a pile. "Robbie" should always resolve to one obvious answer. Today that's v11; when v12 lands, v12 takes the hero slot and v11 retires to the archive. The hero is a role that versions pass through, not a folder that accumulates.</p>
+          </div>
+          <h3>The hero contract</h3>
+          <ul class="checks">
+            <li><p><span class="t">Exactly one.</span> If two versions both claim to be current, neither is. Disagreements get settled in the ledger (section 07), not by keeping both at top level.</p></li>
+            <li><p><span class="t">Findable in under five seconds.</span> A stranger opening the repo — or you, six months from now — should spot the hero without reading a single version number.</p></li>
+            <li><p><span class="t">Stable name.</span> The hero's filename doesn't change when the version does. Links, showcase pages, and your own muscle memory keep working across promotions.</p></li>
+            <li><p><span class="t">Superseded, not deleted.</span> A version leaves the hero slot by moving to the archive with its number and date intact. History is an asset: comparisons, carousel posts, and "how it evolved" content all feed on it.</p></li>
+          </ul>
+        </section>
+
+        <!-- 3 · THREE-BIN RULE -->
+        <section id="bins">
+          <div class="sec-head"><span class="sec-num">03</span><h2>The three-bin rule</h2></div>
+          <p>Every version of every asset lives in <strong>exactly one</strong> of three bins. If you ever wonder where something goes, the answer is one of these — and the test is a single question: <em>is it the current best, finished history, or an input?</em></p>
+          <div class="bins">
+            <div class="bin active">
+              <p class="bin-name">Active</p>
+              <p class="bin-path">hero/ + wip/</p>
+              <ul>
+                <li>The hero, plus work currently in progress</li>
+                <li>The only bin you browse day to day</li>
+                <li>Small on purpose: one hero, a couple of WIPs, nothing else</li>
+                <li>If it's not current, it doesn't belong here</li>
+              </ul>
+            </div>
+            <div class="bin archive">
+              <p class="bin-name">Archive</p>
+              <p class="bin-path">archive/</p>
+              <ul>
+                <li>Superseded versions, frozen as they were</li>
+                <li>Kept forever, visited rarely</li>
+                <li>Each version in its own numbered, dated folder</li>
+                <li>Nothing gets edited here — it's a record, not a workspace</li>
+              </ul>
+            </div>
+            <div class="bin reference">
+              <p class="bin-name">Reference</p>
+              <p class="bin-path">reference/</p>
+              <ul>
+                <li>Inputs and briefs: photos, mood boards, spec notes, source art</li>
+                <li>Things versions are built <em>from</em>, not versions themselves</li>
+                <li>Never changes once added — that's what makes it reference</li>
+                <li>Keeps inputs from masquerading as versions</li>
+              </ul>
+            </div>
+          </div>
+          <p>The scroll problem disappears because the bin you actually scroll — active — only ever holds the hero and today's work. The archive can hold fifty versions and it won't matter; you only open it deliberately, looking for a specific one.</p>
+        </section>
+
+        <!-- 4 · FOLDER BLUEPRINT -->
+        <section id="blueprint">
+          <div class="sec-head"><span class="sec-num">04</span><h2>The folder blueprint: before &amp; after</h2></div>
+          <p>Same files, same history — rearranged so the structure itself answers "which one is current?" Here's robbie as it typically grows, and after the three-bin rule is applied.</p>
+          <div class="trees">
+            <div class="tree-wrap">
+              <h3><span class="tag tag-bad">Before</span> Flat version pile</h3>
+<pre class="tree">assets/robbie/
+├── robbie-v02/
+├── robbie-v03/
+├── robbie-v04/
+├── robbie-v05/
+├── robbie-v06/
+├── robbie-v07/
+├── robbie-v08/
+├── robbie-v09/
+├── robbie-v10/
+├── robbie-v11/        <span class="dim">← hero, buried</span>
+├── robbie.blend       <span class="bad">← which version??</span>
+├── turnaround.png
+├── turnaround-final.png
+└── render_v7_test2.png</pre>
+              <p class="muted">Every version shouts at the same volume. The loose files at the root are the worst part: an unversioned <code>robbie.blend</code> that might be v09, v11, or something in between.</p>
+            </div>
+            <div class="tree-wrap">
+              <h3><span class="tag tag-good">After</span> Three bins</h3>
+<pre class="tree">assets/robbie/
+├── README.md          <span class="dim">→ points at the hero</span>
+├── VERSIONS.md        <span class="dim">→ the ledger (§07)</span>
+├── <span class="hl">hero/</span>
+│   ├── <span class="hl">robbie.blend</span>     <span class="dim">= v11, canonical name</span>
+│   └── robbie-turnaround.png
+├── wip/
+│   └── 2026-10-18-chest-panel/
+├── archive/
+│   ├── v02-2026-08-30/
+│   ├── v03-2026-09-06/
+│   ├── <span class="dim">…</span>
+│   └── v10-2026-10-11/
+├── renders/           <span class="dim">→ hero turnarounds only</span>
+└── reference/         <span class="dim">→ briefs, photos, inputs</span></pre>
+              <p class="muted">Open <code>assets/robbie/</code> and the answer is instant: it's in <code>hero/</code>. The archive versions are one click deeper, where they can't slow you down. Led-wall gets the identical skeleton — its hero folder simply holds v2.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <p class="ct">Why the hero file drops its version number</p>
+            <p>Inside <code>hero/</code>, the file is just <code>robbie.blend</code> — not <code>robbie-v11.blend</code>. The version is recorded in <code>VERSIONS.md</code> and in a git tag, where it belongs. When v12 is promoted, the hero path stays <code>hero/robbie.blend</code>, so every showcase page, script, and link that points at it keeps working. If the version lived in the filename, every promotion would break every reference.</p>
+          </div>
+        </section>
+
+        <!-- 5 · NAMING -->
+        <section id="naming">
+          <div class="sec-head"><span class="sec-num">05</span><h2>Naming conventions</h2></div>
+          <p>Names are the sorting system you'll actually live with. These six rules cover folders, files, heroes, and daily work-in-progress.</p>
+          <table>
+            <thead><tr><th style="width:24%">Rule</th><th style="width:38%">Do this</th><th>Not this — and why</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Zero-pad versions</strong></td>
+                <td><code>v02</code>, <code>v09</code>, <code>v11</code></td>
+                <td><span class="no">✗</span> <code>v2</code>, <code>v9</code> — unpadded, sorting puts <code>v10</code> and <code>v11</code> <em>before</em> <code>v2</code>. Padded, alphabetical order <em>is</em> chronological order.</td>
+              </tr>
+              <tr>
+                <td><strong>Versioned folders</strong></td>
+                <td><code>robbie-v11</code>, <code>led-wall-v02</code><br><span class="muted">pattern: <code>asset-vNN</code></span></td>
+                <td><span class="no">✗</span> <code>led-wall-2</code>, <code>Robbie NEW</code>, <code>v11 (copy)</code> — inconsistent separators and stray labels break both sorting and search.</td>
+              </tr>
+              <tr>
+                <td><strong>Versioned files</strong></td>
+                <td><code>robbie-v11-front.png</code>, <code>led-wall-v02-detail.png</code><br><span class="muted">pattern: <code>asset-vNN-view.ext</code></span></td>
+                <td><span class="no">✗</span> <code>front2.png</code>, <code>render_test2.png</code> — a bare number says nothing about which asset or version it belongs to once the file leaves its folder.</td>
+              </tr>
+              <tr>
+                <td><strong>Hero files</strong></td>
+                <td><code>hero/robbie.blend</code>, <code>hero/robbie-turnaround.png</code><br><span class="muted">canonical, unversioned; version lives in VERSIONS.md + git tag</span></td>
+                <td><span class="no">✗</span> <code>hero/robbie-v11.blend</code> — the name goes stale the day v12 lands, and every link to it rots.</td>
+              </tr>
+              <tr>
+                <td><strong>Banned words</strong></td>
+                <td>Let the version number carry the meaning</td>
+                <td><span class="no">✗</span> <code>final</code>, <code>final2</code>, <code>really-final</code>, <code>latest</code>, <code>new-new</code> — "final" is a claim that expires; a version number is a fact that doesn't.</td>
+              </tr>
+              <tr>
+                <td><strong>Daily WIP</strong></td>
+                <td><code>wip/2026-10-18-chest-panel/</code><br><span class="muted">ISO date first, short slug after</span></td>
+                <td><span class="no">✗</span> <code>wip/tuesday-stuff/</code> — ISO dates (<code>YYYY-MM-DD</code>) sort chronologically on their own and never go ambiguous.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="checker">
+            <h3 style="margin-top:0">Try it: filename check</h3>
+            <p class="muted" style="margin-bottom:12px">Type a filename or folder name you might actually use, and check it against the rules above.</p>
+            <div class="row">
+              <input id="fname" type="text" placeholder="e.g. robbie-v11-front.png" autocomplete="off" spellcheck="false" />
+              <button id="fcheck" type="button">Check name</button>
+            </div>
+            <div class="verdict" id="verdict" role="status"></div>
+          </div>
+        </section>
+
+        <!-- 6 · LIFECYCLE -->
+        <section id="lifecycle">
+          <div class="sec-head"><span class="sec-num">06</span><h2>The version lifecycle</h2></div>
+          <p>Every version travels the same one-way path. Nothing skips a stage, and — critically — nothing travels backwards.</p>
+          <div class="funnel" role="img" aria-label="Funnel diagram: work in progress narrows to a milestone candidate, then to the single hero, then widens into the archive when superseded.">
+            <div class="fstep wip">
+              <div class="fname">WIP</div>
+              <div class="fdesc">Dated experiments in <code>wip/</code>. Messy is fine. Most of these die here — that's their job.</div>
+            </div>
+            <div class="farrow">↓</div>
+            <div class="fstep cand">
+              <div class="fname">Milestone candidate</div>
+              <div class="fdesc">A WIP that earns a version number: <code>robbie-v12</code>. Saved clean, rendered, compared against the current hero.</div>
+            </div>
+            <div class="farrow">↓</div>
+            <div class="fstep hero">
+              <div class="fname">HERO</div>
+              <div class="fdesc">Promoted into <code>hero/</code> under the canonical name. Tagged in git. The one true robbie — for now.</div>
+            </div>
+            <div class="farrow">↓ &nbsp;when superseded&nbsp; ↓</div>
+            <div class="fstep arch">
+              <div class="fname">Archive</div>
+              <div class="fdesc">Moved intact to <code>archive/v11-2026-10-14/</code>. Frozen, findable, out of the way.</div>
+            </div>
+          </div>
+          <div class="callout">
+            <p class="ct">The promotion rule</p>
+            <p>When v12 becomes hero, v11 moves to the archive — in the same sitting, as part of the same ritual (section 11). The hero slot is never shared and never left empty, and the archive only ever gains members. That's the whole lifecycle: <strong>one in, one out, nothing deleted</strong>.</p>
+          </div>
+        </section>
+
+        <!-- 7 · LEDGER -->
+        <section id="ledger">
+          <div class="sec-head"><span class="sec-num">07</span><h2>VERSIONS.md — the version ledger</h2></div>
+          <p>Folder names tell you <em>that</em> a version exists. The ledger tells you <em>why</em> — what changed, when, and whether it ever wore the crown. One markdown file per asset, one row per milestone. It's the single source of truth that makes the unversioned hero filename safe: anyone can check which version the hero currently is.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" data-copy="ledger">Copy template</button>
+<pre class="code" id="ledger-code"># Robbie — Version Ledger
+
+| Version | Date       | What changed                                       | Hero | Git tag    |
+|---------|------------|----------------------------------------------------|------|------------|
+| v11     | 2026-10-14 | Brass eye housing, wind-up key, panel seams        | yes  | robbie-v11 |
+| v10     | 2026-10-07 | Dome proportions reworked, glass material pass     | —    | robbie-v10 |
+| v09     | 2026-09-30 | Chest panel layout, button spacing                 | —    | robbie-v09 |
+| v08     | 2026-09-22 | Armature re-rig, claw hands replaced               | —    | robbie-v08 |
+
+Hero history: v11 (current) ← v10 ← v09
+Archive: archive/vNN-YYYY-MM-DD/ per version.</pre>
+          </div>
+          <p>Keep the "what changed" column brutally short — one line, the headline change, not a changelog novel. Future-you scanning this table wants to answer one question fast: <em>"which version was the one with the brass eyes?"</em> Led-wall gets its own ledger the same way, with v02 marked as its hero.</p>
+          <div class="callout warn">
+            <p class="ct">Ledger discipline</p>
+            <p>The ledger only works if it's written at promotion time, while you still remember what changed. Backfilling three versions later produces rows like "misc fixes" — which is the folder-name problem all over again, in table form. The archive ritual (section 11) includes the ledger row as a step so it can't be skipped.</p>
+          </div>
+        </section>
+
+        <!-- 8 · GIT -->
+        <section id="git">
+          <div class="sec-head"><span class="sec-num">08</span><h2>Git strategy: what lives where</h2></div>
+          <p>Git is superb at text and miserable at large binaries — every committed render is copied into the repo's history forever, and clones slow to a crawl. The customary split is by file type and size:</p>
+          <div class="flow" role="img" aria-label="Flowchart: hand-authored source files go to git; binaries between 1 and 50 megabytes go to Git LFS; anything over 50 megabytes or regenerable goes to GitHub Releases and is gitignored.">
+            <svg viewBox="0 0 720 470" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"></path>
+                </marker>
+              </defs>
+              <!-- start -->
+              <rect class="fbox" x="230" y="8" width="260" height="42" rx="9"></rect>
+              <text x="360" y="34" text-anchor="middle" font-size="14" font-weight="700">A file needs a home</text>
+              <line class="fedge" x1="360" y1="50" x2="360" y2="76" marker-end="url(#arr)"></line>
+              <!-- diamond 1 -->
+              <polygon class="fdia" points="360,78 500,122 360,166 220,122"></polygon>
+              <text x="360" y="116" text-anchor="middle" font-size="13.5" font-weight="700">Hand-authored source?</text>
+              <text x="360" y="136" text-anchor="middle" font-size="12" fill="var(--muted)">.blend · .py · .html · .md</text>
+              <!-- yes -> git -->
+              <line class="fedge" x1="500" y1="122" x2="556" y2="122" marker-end="url(#arr)"></line>
+              <text class="flabel" x="514" y="112">YES</text>
+              <rect class="fbox" x="560" y="96" width="150" height="52" rx="9"></rect>
+              <text x="635" y="118" text-anchor="middle" font-size="14" font-weight="700">Git</text>
+              <text x="635" y="137" text-anchor="middle" font-size="12">full history, diffs</text>
+              <!-- no -> diamond 2 -->
+              <line class="fedge" x1="360" y1="166" x2="360" y2="206" marker-end="url(#arr)"></line>
+              <text class="flabel" x="370" y="192">NO</text>
+              <polygon class="fdia" points="360,208 500,252 360,296 220,252"></polygon>
+              <text x="360" y="246" text-anchor="middle" font-size="13.5" font-weight="700">1–50 MB and not</text>
+              <text x="360" y="266" text-anchor="middle" font-size="13.5" font-weight="700">cheap to regenerate?</text>
+              <!-- yes -> LFS -->
+              <line class="fedge" x1="500" y1="252" x2="556" y2="252" marker-end="url(#arr)"></line>
+              <text class="flabel" x="514" y="242">YES</text>
+              <rect class="fbox" x="560" y="224" width="150" height="60" rx="9"></rect>
+              <text x="635" y="246" text-anchor="middle" font-size="14" font-weight="700">Git LFS</text>
+              <text x="635" y="264" text-anchor="middle" font-size="11.5">pointer in repo,</text>
+              <text x="635" y="277" text-anchor="middle" font-size="11.5">bytes in LFS store</text>
+              <!-- no -> releases -->
+              <line class="fedge" x1="360" y1="296" x2="360" y2="356" marker-end="url(#arr)"></line>
+              <text class="flabel" x="370" y="322">NO</text>
+              <rect class="fbox" x="215" y="360" width="290" height="56" rx="9"></rect>
+              <text x="360" y="383" text-anchor="middle" font-size="14" font-weight="700">Gitignore it → GitHub Release</text>
+              <text x="360" y="402" text-anchor="middle" font-size="12">renders · videos · exports over 50 MB</text>
+              <text x="360" y="448" text-anchor="middle" font-size="12.5" fill="var(--muted)">Rule of thumb: if Blender or a script can remake it, git never stores it.</text>
+            </svg>
+          </div>
+          <table>
+            <thead><tr><th>File kind</th><th>Home</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td><code>.blend</code>, <code>.py</code>, <code>.html</code>, <code>.md</code></td><td><strong>Git</strong></td><td>These are the source of truth. History, blame, and rollback are the whole point.</td></tr>
+              <tr><td>Binaries ~1–50 MB (textures, mid-size assets)</td><td><strong>Git LFS</strong></td><td>Versioned alongside the code, but the bytes live in LFS storage instead of bloating every clone.</td></tr>
+              <tr><td>Over 50 MB, or generated (renders, videos, exports)</td><td><strong>GitHub Releases</strong>, gitignored locally</td><td>Outputs are regenerable from source. Releases give them a permanent, linkable home without poisoning the repo.</td></tr>
+            </tbody>
+          </table>
+          <h3>Milestone tags — the version's permanent address</h3>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" data-copy="git">Copy commands</button>
+<pre class="code" id="git-code"><span class="dim"># when a version is promoted to hero:</span>
+git tag robbie-v11
+git push origin robbie-v11
+
+<span class="dim"># publish the hero turnaround as a release asset:</span>
+gh release create robbie-v11 hero/robbie-turnaround.png \
+  --title "Robbie v11 — hero" \
+  --notes "Brass eye housing, wind-up key, panel seams."</pre>
+          </div>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" data-copy="ignore">Copy .gitignore</button>
+<pre class="code" id="ignore-code"><span class="dim"># .gitignore — generated output ships via Releases, not git</span>
+*.blend1
+renders/raw/
+exports/
+*.mp4
+*.mov</pre>
+          </div>
+          <div class="callout">
+            <p class="ct">Blender's Save Versions — use it, don't commit it</p>
+            <p>Blender can keep automatic backups (<code>.blend1</code>, <code>.blend2</code>) on every save — turn that on locally; it's a great safety net mid-session. But those are crash insurance, not milestones. Commit deliberate milestone saves only: the moment you'd describe as "the dome proportions are right," not every Ctrl+S along the way. The <code>*.blend1</code> line in the gitignore keeps the insurance out of the history.</p>
+          </div>
+          <div class="callout warn">
+            <p class="ct">Archive is not backup</p>
+            <p>The three bins organize; they don't protect. Your backup copies are: the GitHub remote (second copy of everything committed), the hero Release zips (third copy of what matters most), and your local disk (first copy). If a drive dies, the remote is what saves robbie — one more reason heroes and milestones get pushed, not just saved.</p>
+          </div>
+        </section>
+
+        <!-- 9 · BLENDER -->
+        <section id="blender">
+          <div class="sec-head"><span class="sec-num">09</span><h2>Blender-specific notes</h2></div>
+          <h3>Link libraries while exploring, append for the hero</h3>
+          <table>
+            <thead><tr><th style="width:22%">Technique</th><th style="width:39%">Use it for</th><th>Trade-off</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Link</strong></td><td>WIP and shared parts — a hands library, the dome-glass material, a rig reused across versions</td><td>Fix once, updates everywhere. But the file depends on external paths, so it can break when folders move.</td></tr>
+              <tr><td><strong>Append</strong></td><td>The hero <code>.blend</code>, and anything headed for the archive</td><td>Bigger file, zero external dependencies. It will still open, untouched, in three years — which is exactly what an archive needs.</td></tr>
+            </tbody>
+          </table>
+          <p>The rule that falls out of this: <strong>the hero .blend must be self-contained.</strong> Before a version is promoted, append (make local) anything it links, so the hero never points outside its own folder. An archived version that opens with missing-library errors isn't an archive — it's a future headache.</p>
+          <h3>The hero checklist</h3>
+          <p class="muted">Run through this before promotion. It takes ten minutes and is the difference between a hero and a WIP with a crown on.</p>
+          <ul class="checks">
+            <li><p><span class="t">Modifiers settled.</span> Applied, or deliberately kept live with a note in the ledger — no accidental half-finished stacks.</p></li>
+            <li><p><span class="t">Textures packed.</span> File → External Data → Pack Resources, so the images travel inside the <code>.blend</code>.</p></li>
+            <li><p><span class="t">Render settings set.</span> Engine, resolution, and samples configured for the turnaround — the next person (you) shouldn't have to guess.</p></li>
+            <li><p><span class="t">Scene tidied.</span> Camera and lights named, junk objects deleted, collections organized.</p></li>
+            <li><p><span class="t">Cold-open test.</span> The file opens clean — no missing libraries, no missing textures — ideally after moving it, to prove nothing external is load-bearing.</p></li>
+          </ul>
+        </section>
+
+        <!-- 10 · SHOWCASE -->
+        <section id="showcase">
+          <div class="sec-head"><span class="sec-num">10</span><h2>Showcase HTML pages: hero first, history folded</h2></div>
+          <p>A showcase page has the same disease as the folder pile when it lists v02 through v11 as equals. Apply the same cure: the hero gets a pinned card at the top, and the full revision history lives underneath in a collapsed accordion fed by the ledger — present, honest, and out of the way. Here's the layout, live:</p>
+          <div class="browser" aria-label="Layout sketch of a hero-first showcase page">
+            <div class="browser-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">c1t1zen.com/robbie — layout sketch</span></div>
+            <div class="browser-body">
+              <div class="hero-card">
+                <div class="render-sketch">
+                  <span class="rs-t">Turnaround render</span>
+                  <span class="rs-s">front · side · back · detail — hero only</span>
+                </div>
+                <div class="hero-meta">
+                  <span class="pin">CURRENT HERO</span>
+                  <h4>Robbie — v11</h4>
+                  <p class="specs">Off-white paneled body, brass eye housing, wind-up key. The design every new clip uses.</p>
+                  <dl>
+                    <dt>Source</dt><dd>hero/robbie.blend</dd>
+                    <dt>Promoted</dt><dd>2026-10-14</dd>
+                    <dt>Git tag</dt><dd>robbie-v11</dd>
+                  </dl>
+                </div>
+              </div>
+              <p class="rev-title">Revision history — from VERSIONS.md</p>
+              <details class="rev">
+                <summary><span class="rv">v10</span> Dome proportions reworked <span class="rd">2026-10-07</span></summary>
+                <div class="rev-body">Glass dome scaled and reshaped; material pass on the glass. Superseded by v11 on 2026-10-14. Files: archive/v10-2026-10-07/</div>
+              </details>
+              <details class="rev">
+                <summary><span class="rv">v09</span> Chest panel layout pass <span class="rd">2026-09-30</span></summary>
+                <div class="rev-body">Chest panel rearranged, button spacing tightened. Superseded by v10 on 2026-10-07. Files: archive/v09-2026-09-30/</div>
+              </details>
+              <details class="rev">
+                <summary><span class="rv">v08</span> Armature re-rig <span class="rd">2026-09-22</span></summary>
+                <div class="rev-body">Full re-rig; claw hands replaced. Superseded by v09 on 2026-09-30. Files: archive/v08-2026-09-22/</div>
+              </details>
+            </div>
+          </div>
+          <ul class="checks">
+            <li><p><span class="t">One hero card, always on top.</span> It never scrolls away behind older work, and it only ever shows one version.</p></li>
+            <li><p><span class="t">History is an accordion, not a list.</span> Collapsed by default, one line per version — the exact rows from <code>VERSIONS.md</code>, so the page and the ledger can never disagree.</p></li>
+            <li><p><span class="t">The page reads the hero folder.</span> Because hero filenames are canonical (<code>robbie-turnaround.png</code>), promoting v12 updates the page with zero HTML edits.</p></li>
+          </ul>
+        </section>
+
+        <!-- 11 · RITUAL -->
+        <section id="ritual">
+          <div class="sec-head"><span class="sec-num">11</span><h2>The archive ritual: five steps when a new hero lands</h2></div>
+          <p>Promotion day is the only moment the system needs maintenance — so make it a ritual, not a decision. Run these five steps in order, every time, in one sitting.</p>
+          <ol class="steps">
+            <li><p><span class="t">Retire the old hero.</span> Move it from <code>hero/</code> into <code>archive/v11-2026-10-14/</code> — version number and promotion date in the folder name, files untouched inside.</p></li>
+            <li><p><span class="t">Crown the new hero.</span> Move the promoted version into <code>hero/</code> and rename to the canonical names: <code>robbie.blend</code>, <code>robbie-turnaround.png</code>. Self-contained check (section 09) already passed.</p></li>
+            <li><p><span class="t">Write the ledger row.</span> Add the new version to <code>VERSIONS.md</code>: date, one-line "what changed," hero = yes. Flip the old hero's row to reflect its archive date.</p></li>
+            <li><p><span class="t">Update the README pointer.</span> The asset's <code>README.md</code> names the current hero version and shows its turnaround. One line changed, plus the image.</p></li>
+            <li><p><span class="t">Tag it and prune renders.</span> <code>git tag robbie-v12 &amp;&amp; git push</code>, publish the release, then clear <code>renders/</code> of anything that isn't the current hero's turnaround. Old renders live with their versions in the archive.</p></li>
+          </ol>
+          <p>Total cost: about fifteen minutes per promotion. Total benefit: the repo is never in a half-migrated state, and "which robbie is current?" is never a question again.</p>
+        </section>
+
+        <!-- 12 · ANTI-PATTERNS -->
+        <section id="antipatterns">
+          <div class="sec-head"><span class="sec-num">12</span><h2>Anti-patterns: the hall of shame</h2></div>
+          <p>Every one of these is understandable in the moment and expensive later. If you recognize your own folders here, you're in the normal majority — this is what filesystems do when nobody gives them a system.</p>
+          <div class="shame">
+            <div class="card">
+              <span class="tag tag-bad">Anti-pattern</span>
+              <p class="fname">final_final_v3.blend</p>
+              <p>If everything is "final," nothing is. The word final is a promise that expires on the next idea; a version number plus a hero slot carries the same meaning permanently. See also: <code>really-final</code>, <code>final2_USE_THIS_ONE</code>.</p>
+            </div>
+            <div class="card">
+              <span class="tag tag-bad">Anti-pattern</span>
+              <p class="fname">Deleting old versions "to tidy up"</p>
+              <p>You will want v07 again — for a comparison shot, an evolution carousel, a Threads post about the process. Disk is cheap and getting cheaper; regret is not. Tidy by archiving, never by deleting.</p>
+            </div>
+            <div class="card">
+              <span class="tag tag-bad">Anti-pattern</span>
+              <p class="fname">Renders of every version in the root</p>
+              <p>A root full of <code>render_v4.png</code>, <code>render_v7_test2.png</code>, <code>turnaround-final.png</code> is bin bloat in two dimensions. <code>renders/</code> holds hero output only; a version's renders live inside that version's folder.</p>
+            </div>
+            <div class="card">
+              <span class="tag tag-bad">Anti-pattern</span>
+              <p class="fname">Version numbers baked into hero filenames</p>
+              <p><code>hero/robbie-v11.blend</code> feels precise for exactly one version — then v12 lands and every link, script, and showcase page pointing at the old name breaks. Precision belongs in the ledger and the tag; the hero's name stays still.</p>
+            </div>
+            <div class="card">
+              <span class="tag tag-bad">Anti-pattern</span>
+              <p class="fname">Saving experiments over the hero</p>
+              <p>"Just trying something" directly in <code>robbie.blend</code> turns the canonical file into a gamble. Experiments belong in <code>wip/</code> with a date on them; the hero only changes by promotion.</p>
+            </div>
+            <div class="card">
+              <span class="tag tag-bad">Anti-pattern</span>
+              <p class="fname">One repo (or folder) per version</p>
+              <p><code>robbie-v10-repo</code>, <code>robbie-v11-repo</code>… fragments the history so no single place can answer "how did this evolve?" One asset, one home, versions inside it.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 13 · MIGRATION -->
+        <section id="migration">
+          <div class="sec-head"><span class="sec-num">13</span><h2>Migration plan: from flat pile to three bins</h2></div>
+          <p>For robbie (v02–v11) and led-wall (hero v2), in order. This is a plan for when you decide to do it — nothing here has been run.</p>
+          <ol class="steps">
+            <li><p><span class="t">Freeze and name the heroes.</span> Write down today's truth: robbie hero = <strong>v11</strong>, led-wall hero = <strong>v2</strong>. Every later step follows from these two facts.</p></li>
+            <li><p><span class="t">Build the empty skeleton.</span> Inside each asset folder create <code>hero/</code>, <code>wip/</code>, <code>archive/</code>, <code>renders/</code>, <code>reference/</code>. Empty folders are fine — the shape comes first.</p></li>
+            <li><p><span class="t">Move, don't copy.</span> Hero files go into <code>hero/</code> under canonical names (<code>robbie.blend</code>, <code>led-wall.blend</code>). Every older version folder goes into <code>archive/</code>, renamed to <code>vNN-YYYY-MM-DD</code> using its folder date. Inputs and briefs go to <code>reference/</code>.</p></li>
+            <li><p><span class="t">Write the ledgers.</span> One <code>VERSIONS.md</code> per asset, backfilled from folder dates and memory, hero rows marked. Imperfect rows for old versions are fine — perfect rows from v12 onward are the point.</p></li>
+            <li><p><span class="t">Add the README hero pointers.</span> Each asset's <code>README.md</code> gets the current hero version, its turnaround image, and one line on where the archive lives.</p></li>
+            <li><p><span class="t">Do the git pass.</span> Add the <code>.gitignore</code> for generated output, set up LFS for mid-size binaries, commit the restructure as one clean commit, and tag both heroes: <code>robbie-v11</code>, <code>led-wall-v02</code>.</p></li>
+            <li><p><span class="t">Switch the showcase pages.</span> Point them at the hero cards (section 10), regenerate revision accordions from the new ledgers, and confirm every image resolves to a canonical hero path.</p></li>
+            <li><p><span class="t">Live by the ritual from here.</span> New work starts in <code>wip/</code> with a date. The next promotion — robbie v12 — runs the five-step archive ritual. The flat pile never comes back because there's never a moment where a new folder at top level is the path of least resistance.</p></li>
+          </ol>
+          <div class="principle">
+            <p class="big">The whole system in one sentence</p>
+            <p>One hero with a stable name, history in a dated archive, inputs in reference, every milestone written in a ledger and tagged in git — so "current" is a place you go, not a number you remember.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <p>Design Versioning Guide — a process reference for Blender models, renders, videos, and showcase pages. Examples use robbie (hero: v11) and led-wall (hero: v2). This guide describes a system; applying it to your folders is a separate, deliberate step whenever you're ready.</p>
+      </footer>
+    </div>
+
+    <script>
+      // Filename checker (section 05)
+      (function () {
+        var input = document.getElementById('fname');
+        var btn = document.getElementById('fcheck');
+        var verdict = document.getElementById('verdict');
+        if (!input || !btn || !verdict) return;
+
+        function check() {
+          var name = input.value.trim();
+          if (!name) {
+            verdict.className = 'verdict show';
+            verdict.innerHTML = '<span class="no">✗</span> Type a name first — try <code>robbie-final2.png</code> if you want to see it fail.';
+            return;
+          }
+          var issues = [];
+          var good = [];
+          if (/final/i.test(name)) issues.push('<code>final</code> is banned — it expires. Use a version number instead.');
+          if (/latest|new[-_ ]?new|really|use[-_ ]?this/i.test(name)) issues.push('Words like <code>latest</code> / <code>really</code> / <code>USE THIS ONE</code> are claims, not facts. Drop them.');
+          if (/\s/.test(name)) issues.push('Spaces in names break scripts and URLs — use hyphens.');
+          var vm = name.match(/-v(\d+)/i) || name.match(/^v(\d+)/i);
+          if (vm) {
+            if (vm[1].length === 1) issues.push('Version <code>v' + vm[1] + '</code> is not zero-padded — it will sort after v10. Use <code>v0' + vm[1] + '</code>.');
+            else good.push('Version is zero-padded, so it sorts correctly.');
+          }
+          if (/^\d{4}-\d{2}-\d{2}/.test(name)) good.push('Starts with an ISO date — sorts chronologically on its own.');
+          if (!vm && !/^\d{4}-/.test(name) && !issues.length) good.push('No version or date — fine for a hero file with a canonical name (e.g. <code>robbie.blend</code> inside <code>hero/</code>).');
+          var html = '';
+          if (issues.length) {
+            html += '<span class="no">✗ Needs work:</span><ul>' + issues.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul>';
+          }
+          if (good.length) {
+            html += '<span class="yes">✓ Good:</span><ul>' + good.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ul>';
+          }
+          if (!issues.length && !good.length) html = '<span class="yes">✓</span> Nothing trips the rules.';
+          verdict.className = 'verdict show';
+          verdict.innerHTML = html;
+        }
+        btn.addEventListener('click', check);
+        input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+      })();
+
+      // Copy buttons for code blocks
+      (function () {
+        var sources = {
+          ledger: 'ledger-code',
+          git: 'git-code',
+          ignore: 'ignore-code'
+        };
+        document.querySelectorAll('.copy-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var el = document.getElementById(sources[btn.getAttribute('data-copy')]);
+            if (!el) return;
+            var text = el.innerText;
+            function done() {
+              var old = btn.textContent;
+              btn.textContent = 'Copied ✓';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done, done);
+            } else {
+              var ta = document.createElement('textarea');
+              ta.value = text;
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              document.body.removeChild(ta);
+              done();
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
