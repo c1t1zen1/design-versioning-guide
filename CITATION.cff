@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this guide, please cite it as below."
+title: "One Hero, Three Bins: a versioning system for design work"
+type: software
+authors:
+  - alias: c1t1zen1
+    website: "https://c1t1zen.com"
+repository-code: "https://github.com/c1t1zen1/design-versioning-guide"
+url: "https://c1t1zen1.github.io/design-versioning-guide/"
+license: CC-BY-4.0
+keywords:
+  - blender
+  - versioning
+  - design-workflow
+  - git
