@@ -1,0 +1,338 @@
+solid three_bins
+  facet normal 0 0 -1
+    outer loop
+      vertex 0 0 0
+      vertex 20 20 0
+      vertex 20 0 0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 0 0 0
+      vertex 0 20 0
+      vertex 20 20 0
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 0 0 12
+      vertex 20 0 12
+      vertex 20 20 12
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 0 0 12
+      vertex 20 20 12
+      vertex 0 20 12
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 0 0 0
+      vertex 20 0 0
+      vertex 20 0 12
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 0 0 0
+      vertex 20 0 12
+      vertex 0 0 12
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 0 20 0
+      vertex 0 20 12
+      vertex 20 20 12
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 0 20 0
+      vertex 20 20 12
+      vertex 20 20 0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 0 0 0
+      vertex 0 0 12
+      vertex 0 20 12
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 0 0 0
+      vertex 0 20 12
+      vertex 0 20 0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 20 0 0
+      vertex 20 20 0
+      vertex 20 20 12
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 20 0 0
+      vertex 20 20 12
+      vertex 20 0 12
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 25 0 0
+      vertex 45 20 0
+      vertex 45 0 0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 25 0 0
+      vertex 25 20 0
+      vertex 45 20 0
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 25 0 18
+      vertex 45 0 18
+      vertex 45 20 18
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 25 0 18
+      vertex 45 20 18
+      vertex 25 20 18
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 25 0 0
+      vertex 45 0 0
+      vertex 45 0 18
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 25 0 0
+      vertex 45 0 18
+      vertex 25 0 18
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 25 20 0
+      vertex 25 20 18
+      vertex 45 20 18
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 25 20 0
+      vertex 45 20 18
+      vertex 45 20 0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 25 0 0
+      vertex 25 0 18
+      vertex 25 20 18
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 25 0 0
+      vertex 25 20 18
+      vertex 25 20 0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 45 0 0
+      vertex 45 20 0
+      vertex 45 20 18
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 45 0 0
+      vertex 45 20 18
+      vertex 45 0 18
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 50 0 0
+      vertex 70 20 0
+      vertex 70 0 0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 50 0 0
+      vertex 50 20 0
+      vertex 70 20 0
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 50 0 12
+      vertex 70 0 12
+      vertex 70 20 12
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 50 0 12
+      vertex 70 20 12
+      vertex 50 20 12
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 50 0 0
+      vertex 70 0 0
+      vertex 70 0 12
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 50 0 0
+      vertex 70 0 12
+      vertex 50 0 12
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 50 20 0
+      vertex 50 20 12
+      vertex 70 20 12
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 50 20 0
+      vertex 70 20 12
+      vertex 70 20 0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 50 0 0
+      vertex 50 0 12
+      vertex 50 20 12
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 50 0 0
+      vertex 50 20 12
+      vertex 50 20 0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 70 0 0
+      vertex 70 20 0
+      vertex 70 20 12
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 70 0 0
+      vertex 70 20 12
+      vertex 70 0 12
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 30 5 18
+      vertex 40 15 18
+      vertex 40 5 18
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 30 5 18
+      vertex 30 15 18
+      vertex 40 15 18
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 30 5 28
+      vertex 40 5 28
+      vertex 40 15 28
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 30 5 28
+      vertex 40 15 28
+      vertex 30 15 28
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 30 5 18
+      vertex 40 5 18
+      vertex 40 5 28
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 30 5 18
+      vertex 40 5 28
+      vertex 30 5 28
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 30 15 18
+      vertex 30 15 28
+      vertex 40 15 28
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 30 15 18
+      vertex 40 15 28
+      vertex 40 15 18
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 30 5 18
+      vertex 30 5 28
+      vertex 30 15 28
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 30 5 18
+      vertex 30 15 28
+      vertex 30 15 18
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 40 5 18
+      vertex 40 15 18
+      vertex 40 15 28
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 40 5 18
+      vertex 40 15 28
+      vertex 40 5 28
+    endloop
+  endfacet
+endsolid three_bins
